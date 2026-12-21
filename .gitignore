@@ -41,3 +41,11 @@ build/
 
 # Config
 config.json
+
+# ...except the packaging recipe
+!packaging/*.spec
+
+# Tests / coverage
+.pytest_cache/
+.coverage
+htmlcov/
