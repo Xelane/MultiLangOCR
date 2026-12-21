@@ -21,7 +21,7 @@ A desktop tool for extracting text from screen regions using OCR, with automatic
 
 ## Download
 
-Get the zip for your system from the [Releases page](../../releases/latest), unzip it and run it. No Python needed.
+Get the zip for your system from the [Releases page](../../releases/latest), unzip it and run it. No Python needed. What changed in each version is in the [changelog](CHANGELOG.md).
 
 - **Windows** 10 or 11. The first time, SmartScreen may warn: click **More info**, then **Run anyway**.
 - **macOS** 14 or newer, Apple Silicon. See below.
