@@ -1,0 +1,3 @@
+[lint.per-file-ignores]
+# QT_QPA_PLATFORM must be set before Qt is imported, so these imports come late on purpose.
+"tools/make_icons.py" = ["E402"]
