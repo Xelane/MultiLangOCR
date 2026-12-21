@@ -9,6 +9,11 @@ on:
     tags: ["v*"]
   pull_request:
     branches: [main]
+    # Pull requests that only change docs or screenshots skip the build.
+    paths-ignore:
+      - "**.md"
+      - "LICENSE"
+      - "screenshots/**"
   workflow_dispatch:
 
 # A newer push to the same pull request replaces its still-running build.
@@ -138,3 +143,35 @@ jobs:
             **macOS (Apple Silicon, macOS 14+):** unzip `MultiLangOCR-macos-arm64.zip`, drag `MultiLangOCR.app` to Applications, then follow the
             "Open Anyway" and permission steps in the [README](https://github.com/${{ github.repository }}#macos-first-launch).
             The builds are unsigned, so Windows SmartScreen and macOS Gatekeeper will warn on first run.
+
+  # Releases published with the workflow's own token don't start other
+  # workflows, so the changelog update has to run here, after publishing.
+  changelog:
+    name: Update CHANGELOG.md
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # needed to push the changelog commit to main
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Add this release's notes to CHANGELOG.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$GITHUB_REF_NAME" --jq .body \
+            | python3 tools/update_changelog.py "$GITHUB_REF_NAME" "$(date -u +%F)"
+
+      - name: Commit and push
+        run: |
+          git add CHANGELOG.md
+          if git diff --cached --quiet; then
+            echo "CHANGELOG.md is already up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update CHANGELOG.md for $GITHUB_REF_NAME"
+          git push
