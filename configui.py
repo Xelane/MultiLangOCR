@@ -144,7 +144,6 @@ class ConfigUI(QWidget):
 
 
 def launch_config_ui(history=[]):
-    app = QApplication.instance()
     win = ConfigUI(history=history)
     win.show()
     win.raise_()
